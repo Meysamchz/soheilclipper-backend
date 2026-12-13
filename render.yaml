@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: soheilclipper-studio-meysamchz
+    runtime: docker
+    plan: starter
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    disk:
+      name: soheilclipper-data
+      mountPath: /app/studio-data
+      sizeGB: 10
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: MAX_UPLOAD_BYTES
+        value: "1073741824"
