@@ -106,6 +106,18 @@ def validate_youtube_url(url: str) -> str:
     return url.strip()
 
 
+def youtube_download_error_message(error: Exception) -> str:
+    message = str(error).casefold()
+    if "not a bot" in message or "sign in to confirm" in message:
+        return (
+            "YouTube دریافت خودکار این ویدئو را مسدود کرده است. "
+            "برای ادامه، فایل اصلی ویدئو یا نسخه‌ای را که مجاز به استفاده از آن هستید "
+            "از دستگاه خود بارگذاری کنید. برنامه از ورود به حساب یا دورزدن محدودیت "
+            "YouTube پشتیبانی نمی‌کند."
+        )
+    return f"دریافت ویدئو انجام نشد: {str(error)[:250]}"
+
+
 def get_uploaded_source(source_id: str) -> Path:
     if not re.fullmatch(r"[a-f0-9-]{36}", source_id):
         raise HTTPException(status_code=400, detail="شناسه فایل معتبر نیست.")
@@ -188,7 +200,7 @@ def resolve_source(source_id: str | None, youtube_url: str | None, job_dir: Path
     except Exception as exc:
         raise HTTPException(
             status_code=502,
-            detail=f"دریافت ویدئو انجام نشد: {str(exc)[:300]}",
+            detail=youtube_download_error_message(exc),
         ) from exc
 
 
@@ -400,7 +412,7 @@ def import_youtube_video(payload: YoutubeImportRequest):
     except Exception as exc:
         shutil.rmtree(source_dir, ignore_errors=True)
         raise HTTPException(
-            status_code=502, detail=f"دریافت ویدئو انجام نشد: {str(exc)[:250]}"
+            status_code=502, detail=youtube_download_error_message(exc)
         ) from exc
     return {"source_id": source_id, **metadata}
 

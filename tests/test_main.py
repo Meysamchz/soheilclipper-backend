@@ -29,6 +29,20 @@ def test_filename_sanitization_keeps_persian_and_removes_path_chars():
     assert main.sanitize_filename("../کلیپ: جذاب؟") == "کلیپ_جذاب"
 
 
+def test_youtube_bot_check_error_explains_direct_upload_alternative():
+    message = main.youtube_download_error_message(
+        RuntimeError("Sign in to confirm you're not a bot")
+    )
+    assert "مسدود کرده" in message
+    assert "بارگذاری کنید" in message
+    assert "دورزدن محدودیت" in message
+
+
+def test_other_youtube_errors_keep_diagnostic():
+    message = main.youtube_download_error_message(RuntimeError("network timeout"))
+    assert "network timeout" in message
+
+
 def test_health_endpoint():
     response = client.get("/api/health")
     assert response.status_code == 200
